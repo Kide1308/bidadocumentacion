@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BIDA – Lo mejor para tu tierra</title>
+  
+  <!-- SEO Básico -->
+  <meta name="description" content="En BIDA nos dedicamos a la producción de compuestos orgánicos de alta calidad. Productos naturales, orgánicos certificados y sostenibles para mejorar tus cultivos.">
+  <meta name="keywords" content="composta, fertilizante orgánico, agricultura sostenible, humus de lombriz, sustrato vegetal, abono para plantas, BIDA">
+  <meta name="author" content="BIDA Orgánico">
+
+  <!-- OpenGraph (Facebook, WhatsApp) -->
+  <meta property="og:title" content="BIDA – Lo mejor para tu tierra">
+  <meta property="og:description" content="Productos naturales y orgánicos para mejorar la fertilidad del suelo y promover una agricultura responsable. Conoce nuestro catálogo.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?w=1200&h=630&fit=crop">
+  
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="BIDA – Lo mejor para tu tierra">
+  <meta name="twitter:description" content="Compuestos orgánicos de alta calidad. Productos certificados para el cuidado de la tierra y la agricultura.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Lato:wght@300;400;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/navbar.css">
+  <link rel="stylesheet" href="css/mobile-menu.css">
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <script src="js/api.js"></script>
+  <script src="js/mobile-menu.js"></script>
+</head>
+
+<body>
+
+  <nav>
+    <a href="./#inicio" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 8C8 10 5.9 16.17 3.82 19.72A2 2 0 005.6 21.9C6.8 21.1 8 19 9 17c2.5 2.5 5.5 4 9 4 1.1 0 2-.9 2-2 0-4-3-7-8-9 4-2 7-1 7-1s-1-5-5-6-8 2-8 2c0 3 2.5 5.5 6 6C12.5 11 15 9.5 17 8z" />
+        </svg>
+      </div>
+      BIDA
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="./#inicio">Inicio</a></li>
+      <li><a href="productos">Productos</a></li>
+      <li><a href="./#quienes-somos">Quiénes Somos</a></li>
+      <li><a href="./#contacto">Contacto</a></li>
+    </ul>
+
+    <button class="nav-cart" id="cartBtn" aria-label="Carrito" onclick="window.location.href='carrito'">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <path d="M16 10a4 4 0 01-8 0" />
+      </svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </nav>
+
+  <!-- HERO -->
+  <section id="inicio" data-aos="fade">
+    <div class="hero-bg"></div>
+    <div class="hero-content">
+      <h1 data-aos="fade-up" data-aos-delay="200">Lo mejor para tu tierra</h1>
+      <p data-aos="fade-up" data-aos-delay="400">Compuestos orgánicos de alta calidad</p>
+      <button class="btn-primary" data-aos="zoom-in" data-aos-delay="600" onclick="document.getElementById('productos').scrollIntoView({behavior:'smooth'})">
+        Comprar ahora
+      </button>
+    </div>
+  </section>
+
+  <!-- PRODUCTOS DESTACADOS -->
+  <section id="productos">
+    <h2 class="section-title" data-aos="fade-up">Productos Destacados</h2>
+    <div class="section-underline" data-aos="stretch-x"></div>
+    <p style="color:var(--text-muted); margin-bottom:40px; font-size:0.95rem;" data-aos="fade-up" data-aos-delay="200">Descubre nuestra selección de productos
+      más populares</p>
+
+    <div class="product-grid" id="productGrid">
+      <!-- Productos dinámicos cargarán aquí -->
+    </div>
+
+    <button class="btn-outline" data-aos="fade-up" onclick="window.location.href='productos'">Ver todos los productos</button>
+  </section>
+
+  <!-- QUIÉNES SOMOS -->
+  <section id="quienes-somos">
+    <h2 class="section-title" data-aos="fade-up">Quiénes Somos</h2>
+    <div class="section-underline" data-aos="stretch-x"></div>
+    <div class="about-grid">
+      <img class="about-img" data-aos="fade-right"
+        src="https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?w=800&auto=format&fit=crop&q=80"
+        alt="Trabajo en campo">
+      <div class="about-text" data-aos="fade-left">
+        <p>En BIDA nos dedicamos a la producción de compuestos orgánicos de la más alta calidad. Nuestra misión es
+          proporcionar productos naturales y sostenibles que mejoren la fertilidad del suelo y promuevan una agricultura
+          responsable.</p>
+        <div class="about-features">
+          <div class="feature-item reveal" style="transition-delay: 0.1s;">
+            <svg class="feature-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M12 2a10 10 0 100 20A10 10 0 0012 2zm-1 14l-4-4 1.4-1.4L11 13.2l6.6-6.6L19 8l-8 8z" />
+            </svg>
+            <div>
+              <strong>100% Orgánico</strong>
+              <span>Todos nuestros productos son completamente naturales</span>
+            </div>
+          </div>
+          <div class="feature-item reveal" style="transition-delay: 0.2s;">
+            <svg class="feature-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+            <div>
+              <strong>Calidad Certificada</strong>
+              <span>Productos certificados y probados en campo</span>
+            </div>
+          </div>
+          <div class="feature-item reveal" style="transition-delay: 0.3s;">
+            <svg class="feature-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M11 20A7 7 0 0118 6.7c0 0-3.3 1.3-4 4 0 0 2.7 1.3 2 4-1 3.5-5 5.3-5 5.3z" />
+              <path d="M4 20s.3-7 6-9" />
+            </svg>
+            <div>
+              <strong>Sostenibilidad</strong>
+              <span>Comprometidos con el medio ambiente</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUESTRA PROMESA -->
+  <section id="promesa">
+    <h2 class="section-title" data-aos="fade-up">Nuestra Promesa</h2>
+    <div class="section-underline" data-aos="stretch-x"></div>
+    <div class="promise-cards">
+      <div class="promise-card" data-aos="fade-up" data-aos-delay="100">
+        <div class="promise-icon-wrap">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          </svg>
+        </div>
+        <h3>Calidad Garantizada</h3>
+        <p>Productos de primera calidad con garantía de satisfacción</p>
+      </div>
+      <div class="promise-card" data-aos="fade-up" data-aos-delay="200">
+        <div class="promise-icon-wrap">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M11 20A7 7 0 0118 6.7c0 0-3.3 1.3-4 4 0 0 2.7 1.3 2 4-1 3.5-5 5.3-5 5.3z" />
+            <path d="M4 20s.3-7 6-9" />
+          </svg>
+        </div>
+        <h3>100% Orgánico</h3>
+        <p>Sin químicos ni aditivos artificiales, solo naturaleza pura</p>
+      </div>
+      <div class="promise-card" data-aos="fade-up" data-aos-delay="300">
+        <div class="promise-icon-wrap">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="1" y="3" width="15" height="13" rx="2" />
+            <path d="M16 8h4l3 5v3h-7V8z" />
+            <circle cx="5.5" cy="18.5" r="2.5" />
+            <circle cx="18.5" cy="18.5" r="2.5" />
+          </svg>
+        </div>
+        <h3>Entrega Confiable</h3>
+        <p>Envíos seguros y puntuales a toda la república</p>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- POR QUÉ ELEGIR BIDA -->
+  <section id="por-que">
+    <h2 class="section-title" data-aos="fade-up">¿Por Qué Elegir BIDA?</h2>
+    <div class="section-underline" data-aos="stretch-x"></div>
+
+    <div class="comparison-table" data-aos="fade-up">
+      <div class="table-head">
+        <span>Característica</span>
+        <span>BIDA</span>
+        <span>Competencia</span>
+      </div>
+      <div class="table-row" data-aos="fade-up" data-aos-delay="100">
+        <span>100% Orgánico Certificado</span>
+        <span class="check">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </span>
+        <span class="dash">–</span>
+      </div>
+      <div class="table-row">
+        <span>Entrega en 24-48 horas</span>
+        <span class="check">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </span>
+        <span class="dash">–</span>
+      </div>
+      <div class="table-row">
+        <span>Garantía de Satisfacción</span>
+        <span class="check">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </span>
+        <span class="dash">–</span>
+      </div>
+      <div class="table-row" data-aos="fade-up" data-aos-delay="200">
+        <span>Asesoría Técnica Gratuita</span>
+        <span class="check">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </span>
+        <span class="dash">–</span>
+      </div>
+      <div class="table-row" data-aos="fade-up" data-aos-delay="300">
+        <span>Precios Competitivos</span>
+        <span class="check">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M22 11.08V12a10 10 0 11-5.93-9.14" />
+            <polyline points="22 4 12 14.01 9 11.01" />
+          </svg>
+        </span>
+        <span class="dash">–</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contacto" data-aos="fade">
+    <div class="footer-grid">
+      <div data-aos="fade-up" data-aos-delay="100">
+        <div class="footer-logo">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M17 8C8 10 5.9 16.17 3.82 19.72A2 2 0 005.6 21.9C6.8 21.1 8 19 9 17c2.5 2.5 5.5 4 9 4 1.1 0 2-.9 2-2 0-4-3-7-8-9 4-2 7-1 7-1s-1-5-5-6-8 2-8 2c0 3 2.5 5.5 6 6C12.5 11 15 9.5 17 8z" />
+            </svg>
+          </div>
+          BIDA
+        </div>
+        <p class="footer-tagline">Compuestos orgánicos de alta calidad para tu tierra. 100% natural y sostenible.</p>
+      </div>
+
+      <div class="footer-col" data-aos="fade-up" data-aos-delay="200">
+        <h4>Enlaces Rápidos</h4>
+        <ul>
+          <li><a href="./#inicio">Inicio</a></li>
+          <li><a href="productos">Productos</a></li>
+          <li><a href="./#quienes-somos">Quiénes Somos</a></li>
+          <li><a href="#">Términos y Condiciones</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col" data-aos="fade-up" data-aos-delay="300">
+        <h4>Contacto</h4>
+        <div class="contact-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span>México</span>
+        </div>
+        <div class="contact-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path
+              d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
+          </svg>
+          <span>+52 55 0000 0000</span>
+        </div>
+        <div class="contact-item">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+            <polyline points="22,6 12,13 2,6" />
+          </svg>
+          <span>contacto@bida.mx</span>
+        </div>
+      </div>
+
+      <div class="footer-col" data-aos="fade-up" data-aos-delay="400">
+        <h4>Síguenos</h4>
+        <div class="social-icons">
+          <a href="#" target="_blank" class="social-btn" aria-label="Facebook">
+            <svg fill="currentColor" viewBox="0 0 24 24">
+              <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" />
+            </svg>
+          </a>
+          <a href="#" target="_blank" class="social-btn" aria-label="Instagram">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+          </a>
+          <a href="#" target="_blank" class="social-btn" aria-label="Twitter/X">
+            <svg fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      © 2026 BIDA. Todos los derechos reservados.
+    </div>
+  </footer>
+
+  <!-- TOAST -->
+  <div id="toast">✓ Producto agregado al carrito</div>
+
+  <script>
+    let cartItems = 0;
+
+    async function addToCart(btn, productId, name) {
+      btn.textContent = '...';
+
+      // Call API
+      const res = await window.BidaAPI.addToCart(productId, 1);
+
+      if (res && res.success) {
+        // Update cart count
+        const cartData = await window.BidaAPI.getCart();
+        if (cartData && cartData.success) {
+          const count = document.getElementById('cartCount');
+          count.textContent = cartData.cart.total_items;
+          count.style.display = 'flex';
+        }
+
+        // Animate button
+        btn.textContent = '✓ Agregado';
+        btn.style.background = '#1b5e20';
+        setTimeout(() => {
+          btn.innerHTML = `
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/>
+              <path d="M16 10a4 4 0 01-8 0"/>
+            </svg>
+            Agregar al Carrito`;
+          btn.style.background = '';
+        }, 1500);
+
+        // Toast
+        const toast = document.getElementById('toast');
+        toast.textContent = `✓ "${name}" agregado al carrito`;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2800);
+      } else {
+        alert("Error: " + (res ? res.message : "Error de conexión"));
+        btn.innerHTML = `Agregar al Carrito`;
+      }
+    }
+
+    async function loadProducts() {
+      const grid = document.getElementById('productGrid');
+      grid.innerHTML = '<p>Cargando productos...</p>';
+      const data = await window.BidaAPI.fetchProducts({ limit: 4, destacado: 1 });
+      if (data && data.success && data.productos) {
+        grid.innerHTML = '';
+        data.productos.slice(0, 4).forEach((p, index) => {
+          const imgStr = p.imagen_principal ? `backend/assets/images/products/${p.imagen_principal}` : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=600&auto=format&fit=crop&q=80';
+          const card = document.createElement('div');
+          card.className = 'product-card';
+          card.setAttribute('data-aos', 'fade-up');
+          card.setAttribute('data-aos-delay', (index % 4) * 100);
+          card.setAttribute('onclick', `window.location.href='detalle?id=${p.id}'`);
+          card.style.cursor = 'pointer';
+          card.innerHTML = `
+                <img src="${imgStr}" alt="${p.nombre}">
+                <div class="product-info">
+                  <h3>${p.nombre}</h3>
+                  <div class="product-category">${p.categoria_nombre || 'General'}</div>
+                  <div class="product-price">$${parseFloat(p.precio).toFixed(2)}</div>
+                  <button class="btn-cart" onclick="event.stopPropagation(); addToCart(this, ${p.id}, '${p.nombre.replace(/'/g, "\\'")}')">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/>
+                      <path d="M16 10a4 4 0 01-8 0"/>
+                    </svg>
+                    Agregar al Carrito
+                  </button>
+                </div>
+              `;
+          grid.appendChild(card);
+        });
+        if (typeof AOS !== 'undefined') AOS.refresh();
+      } else {
+        grid.innerHTML = '<p>No se pudieron cargar los productos.</p>';
+      }
+    }
+
+    async function initCart() {
+      const cartData = await window.BidaAPI.getCart();
+      if (cartData && cartData.success) {
+        const count = document.getElementById('cartCount');
+        count.textContent = cartData.cart.total_items;
+        if (cartData.cart.total_items > 0) count.style.display = 'flex';
+      }
+    }
+
+    // Smooth nav highlight
+    const sections = document.querySelectorAll('section[id], footer[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(sec => {
+        if (window.scrollY >= sec.offsetTop - 100) current = sec.id;
+      });
+      navLinks.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + current ? 'var(--green-btn)' : '';
+        a.style.fontWeight = a.getAttribute('href') === '#' + current ? '700' : '';
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadProducts();
+      initCart();
+    });
+  </script>
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <script src="js/animations.js"></script>
+</body>
+
+</html>

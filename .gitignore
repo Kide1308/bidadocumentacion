@@ -1,0 +1,10 @@
+# IGNORAR ARCHIVOS SENSIBLES Y TEMPORALES
+backend/config/app.php
+backend/logs/*.log
+backend/vendor/
+tmp/
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+node_modules/

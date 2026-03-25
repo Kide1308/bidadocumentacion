@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIDA – Carrito de Compras</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/carrito.css">
+<link rel="stylesheet" href="css/navbar.css">
+<link rel="stylesheet" href="css/mobile-menu.css">
+<link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+<script src="js/api.js"></script>
+<script src="js/mobile-menu.js"></script>
+</head>
+<body>
+
+<!-- NAV -->
+  <nav>
+    <a href="./#inicio" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 8C8 10 5.9 16.17 3.82 19.72A2 2 0 005.6 21.9C6.8 21.1 8 19 9 17c2.5 2.5 5.5 4 9 4 1.1 0 2-.9 2-2 0-4-3-7-8-9 4-2 7-1 7-1s-1-5-5-6-8 2-8 2c0 3 2.5 5.5 6 6C12.5 11 15 9.5 17 8z" />
+        </svg>
+      </div>
+      BIDA
+    </a>
+    <ul class="nav-links">
+      <li><a href="./#inicio">Inicio</a></li>
+      <li><a href="productos">Productos</a></li>
+      <li><a href="./#quienes-somos">Quiénes Somos</a></li>
+      <li><a href="./#contacto">Contacto</a></li>
+    </ul>
+    <button class="nav-cart active" id="cartBtn" aria-label="Carrito" onclick="window.location.href='carrito'">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </nav>
+
+<main>
+<div class="page-wrap">
+  <div class="page-header">
+    <h1>Carrito de Compras</h1>
+    <p id="cartSubtitle">Cargando carrito...</p>
+  </div>
+
+  <div class="cart-grid">
+    <!-- ITEMS -->
+    <div id="cartItems" class="cart-items"></div>
+
+    <!-- SUMMARY -->
+    <div class="order-summary">
+      <h2>Resumen del Pedido</h2>
+      <div class="summary-row">
+        <span>Subtotal</span>
+        <span id="summarySubtotal">$0</span>
+      </div>
+      <div class="summary-row shipping">
+        <span>Envío</span>
+        <span class="val" id="summaryShipping">Gratis</span>
+      </div>
+      <div class="summary-divider"></div>
+      <div class="summary-total">
+        <span>Total</span>
+        <span class="total-val" id="summaryTotal">$0</span>
+      </div>
+      <button class="btn-checkout" id="checkoutBtn" onclick="window.location.href='checkout'">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M5 12h14M12 5l7 7-7 7"/>
+        </svg>
+        Proceder al Pago
+      </button>
+      <a href="productos" class="btn-continue">Continuar Comprando</a>
+    </div>
+  </div>
+</div>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.72A2 2 0 005.6 21.9C6.8 21.1 8 19 9 17c2.5 2.5 5.5 4 9 4 1.1 0 2-.9 2-2 0-4-3-7-8-9 4-2 7-1 7-1s-1-5-5-6-8 2-8 2c0 3 2.5 5.5 6 6C12.5 11 15 9.5 17 8z"/></svg>
+        </div>
+        BIDA
+      </div>
+      <p class="footer-tagline">Compuestos orgánicos de alta calidad para tu tierra. 100% natural y sostenible.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Enlaces Rápidos</h4>
+      <ul>
+        <li><a href="./">Inicio</a></li>
+        <li><a href="productos">Productos</a></li>
+        <li><a href="./#quienes-somos">Quiénes Somos</a></li>
+        <li><a href="#">Términos y Condiciones</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contacto</h4>
+      <div class="contact-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Av. Agricultura 123,<br>Ciudad de México</span>
+      </div>
+      <div class="contact-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        <span>+52 55 1234 5678</span>
+      </div>
+      <div class="contact-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span>contacto@bida.com</span>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Síguenos</h4>
+        <div class="social-icons">
+          <a href="#" target="_blank" class="social-btn" aria-label="Facebook">
+            <svg fill="currentColor" viewBox="0 0 24 24">
+              <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" />
+            </svg>
+          </a>
+          <a href="#" target="_blank" class="social-btn" aria-label="Instagram">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+          </a>
+          <a href="#" target="_blank" class="social-btn" aria-label="Twitter/X">
+            <svg fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" />
+            </svg>
+          </a>
+        </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 BIDA. Todos los derechos reservados.</div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+// ── HELPERS ──
+function deleteSVG() {
+  return `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── RENDER CART ITEMS ──
+async function render() {
+  const container = document.getElementById('cartItems');
+  container.innerHTML = '<p style="padding:40px; text-align:center;">Cargando productos...</p>';
+
+  const data = await window.BidaAPI.getCart();
+  
+  if (!data || !data.success || !data.cart || data.cart.items.length === 0) {
+    container.innerHTML = `
+      <div class="cart-empty">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+          <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
+        </svg>
+        <h3>Tu carrito está vacío</h3>
+        <p>Agrega productos desde nuestro catálogo para comenzar.</p>
+        <a href="productos" class="btn-go-shop">Ver Productos</a>
+      </div>`;
+    updateSummary(null);
+    return;
+  }
+
+  const cart = data.cart;
+  container.innerHTML = cart.items.map((item, i) => {
+    const imgStr = item.imagen ? `backend/assets/images/products/${item.imagen}` : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=200&auto=format&fit=crop&q=80';
+    return `
+    <div class="cart-item" id="item-${item.id}" style="animation-delay:${i * 0.06}s">
+      <img src="${imgStr}" alt="${item.nombre}">
+      <div class="item-info">
+        <div class="item-name">${item.nombre}</div>
+        <div class="item-category">${item.categoria || 'General'}</div>
+        <div class="item-price">$${parseFloat(item.precio_unitario).toFixed(2)}</div>
+      </div>
+      <div class="item-controls">
+        <button class="delete-btn" onclick="removeItem(${item.id})" aria-label="Eliminar">
+          ${deleteSVG()}
+        </button>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="changeQty(${item.id}, -1)" ${item.cantidad <= 1 ? 'disabled' : ''}>−</button>
+          <div class="qty-value">${item.cantidad}</div>
+          <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+        </div>
+        <div class="item-subtotal">Subtotal: <span>$${parseFloat(item.subtotal).toFixed(2)}</span></div>
+      </div>
+    </div>
+  `}).join('');
+
+  updateSummary(cart);
+}
+
+function updateSummary(cart) {
+  if (!cart) {
+    document.getElementById('summarySubtotal').textContent = '$0.00';
+    document.getElementById('summaryShipping').textContent = '—';
+    document.getElementById('summaryTotal').textContent = '$0.00';
+    document.getElementById('cartBadge').textContent = '0';
+    document.getElementById('cartSubtitle').textContent = '0 productos en tu carrito';
+    return;
+  }
+
+  const sub = parseFloat(cart.total_monto);
+  const shipping = sub >= 500 ? 0 : 80;
+  const total = sub + shipping;
+
+  document.getElementById('summarySubtotal').textContent = `$${sub.toFixed(2)}`;
+  document.getElementById('summaryShipping').textContent = shipping === 0 ? 'Gratis' : `$${shipping.toFixed(2)}`;
+  document.getElementById('summaryTotal').textContent = `$${total.toFixed(2)}`;
+
+  const qty = cart.total_items;
+  document.getElementById('cartBadge').textContent = qty;
+  document.getElementById('cartSubtitle').textContent = `${qty} producto${qty !== 1 ? 's' : ''} en tu carrito`;
+}
+
+// ── ACTIONS ──
+async function removeItem(id) {
+  const res = await window.BidaAPI.removeCartItem(id);
+  if (res && res.success) {
+      // Animate out
+      const el = document.getElementById(`item-${id}`);
+      if (el) {
+        el.style.transition = 'opacity .25s, transform .25s';
+        el.style.opacity = '0';
+        el.style.transform = 'translateX(30px)';
+        setTimeout(() => render(), 240);
+      } else {
+        render();
+      }
+      showToast(`Producto eliminado`);
+  }
+}
+
+async function changeQty(id, delta) {
+  const itemEl = document.getElementById(`item-${id}`);
+  const currentQty = parseInt(itemEl.querySelector('.qty-value').textContent);
+  const newQty = currentQty + delta;
+  
+  if (newQty < 1) return;
+
+  const res = await window.BidaAPI.updateCartItem(id, newQty);
+  if (res && res.success) {
+      render();
+  }
+}
+
+// ── INIT ──
+document.addEventListener('DOMContentLoaded', () => {
+    render();
+});
+</script>
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 800,
+      offset: 100,
+      once: true
+    });
+  </script>
+</body>
+</html>

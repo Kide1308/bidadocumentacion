@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BIDA – Finalizar Compra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/checkout.css">
+<link rel="stylesheet" href="css/navbar.css">
+<link rel="stylesheet" href="css/mobile-menu.css">
+<link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+<script src="js/api.js"></script>
+<script src="js/mobile-menu.js"></script>
+<script src="https://js.stripe.com/v3/"></script>
+<!-- Configuración Dinámica y Google Maps -->
+<script>
+  let bidaConfig = {};
+  
+  // Función para cargar la configuración y luego inicializar mapas
+  async function initAppConfig() {
+    try {
+      const res = await fetch('backend/api/get_public_config.php');
+      bidaConfig = await res.json();
+      
+      if (bidaConfig.google_maps_key) {
+        // Inicializar Google Maps dinámicamente
+        (g=>{var h,a,k,p="The Google Maps JavaScript API",c="google",l="importLibrary",q="__ib__",m=document,b=window;b=b[c]||(b[c]={});var d=b.maps||(b.maps={}),r=new Set,e=new URLSearchParams,u=()=>h||(h=new Promise(async(f,n)=>{await (a=m.createElement("script"));e.set("libraries",[...r]+"");for(k in g)e.set(k.replace(/[A-Z]/g,t=>"_"+t[0].toLowerCase()),g[k]);e.set("callback",c+".maps."+q);a.src=`https://maps.${c}apis.com/maps/api/js?`+e;d[q]=f;a.onerror=()=>h=n(Error(p+" could not load."));a.nonce=m.querySelector("script[nonce]")?.nonce||"";m.head.append(a)}));d[l]?console.warn(p+" only loads once. Ignoring:",g):d[l]=(f,...n)=>r.add(f)&&u().then(()=>d[l](f,...n))})({
+          key: bidaConfig.google_maps_key,
+          v: "weekly"
+        });
+      } else {
+        console.error("Google Maps API Key no encontrada en el servidor.");
+      }
+    } catch (e) {
+      console.error("Error al cargar configuración:", e);
+    }
+  }
+  
+  // Ejecutar carga de configuración inmediatamente
+  initAppConfig();
+</script>
+</head>
+<body>
+
+<!-- NAV -->
+  <nav>
+    <a href="./#inicio" class="logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M17 8C8 10 5.9 16.17 3.82 19.72A2 2 0 005.6 21.9C6.8 21.1 8 19 9 17c2.5 2.5 5.5 4 9 4 1.1 0 2-.9 2-2 0-4-3-7-8-9 4-2 7-1 7-1s-1-5-5-6-8 2-8 2c0 3 2.5 5.5 6 6C12.5 11 15 9.5 17 8z" />
+        </svg>
+      </div>
+      BIDA
+    </a>
+    <ul class="nav-links">
+      <li><a href="./#inicio">Inicio</a></li>
+      <li><a href="productos">Productos</a></li>
+      <li><a href="./#quienes-somos">Quiénes Somos</a></li>
+      <li><a href="./#contacto">Contacto</a></li>
+    </ul>
+    <button class="nav-cart" id="cartBtn" aria-label="Carrito" onclick="window.location.href='carrito'">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+        <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/>
+      </svg>
+      <span class="cart-count" id="cartCount">0</span>
+    </button>
+  </nav>
+
+<!-- STEPS -->
+<div class="steps-bar">
+  <div class="step done">
+    <div class="step-num">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    Carrito
+  </div>
+  <div class="step-sep done"></div>
+  <div class="step active">
+    <div class="step-num">2</div>
+    Datos y Pago
+  </div>
+  <div class="step-sep"></div>
+  <div class="step">
+    <div class="step-num">3</div>
+    Confirmación
+  </div>
+</div>
+<script>
+async function updateNavCart() {
+  const data = await window.BidaAPI.getCart();
+  if (data && data.success) {
+      document.querySelector('.nav-cart .cart-count').textContent = data.cart.total_items;
+  }
+}
+updateNavCart();
+</script>
+
+<main>
+<div class="page-wrap">
+  <div class="page-header">
+    <h1>Finalizar Compra</h1>
+    <p>Completa tus datos para procesar tu pedido</p>
+  </div>
+
+  <div class="checkout-grid">
+
+    <!-- FORMS -->
+    <div>
+
+      <!-- Shipping Info -->
+      <div class="form-card">
+        <h3>
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          Información de Envío
+        </h3>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="nombre">Nombre Completo</label>
+            <input type="text" id="nombre" placeholder="Ej. Juan García" autocomplete="name">
+            <span class="err-msg">Por favor ingresa tu nombre completo.</span>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="correo@ejemplo.com" autocomplete="email">
+            <span class="err-msg">Por favor ingresa un email válido.</span>
+          </div>
+        </div>
+
+        <div class="form-row full">
+          <div class="field">
+            <label for="telefono">Teléfono</label>
+            <input type="tel" id="telefono" placeholder="55 1234 5678" autocomplete="tel">
+            <span class="err-msg">Por favor ingresa tu teléfono.</span>
+          </div>
+        </div>
+
+        <div class="form-row full">
+          <div class="field">
+            <label for="direccion">
+              Dirección 
+              <small id="googleBadge" style="color:#1565c0; font-weight:normal; float:right; font-size:0.8rem; display:none;">
+                <svg width="12" height="12" fill="currentColor" viewBox="0 0 24 24" style="margin-right:2px; vertical-align:-2px;"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+                Autocompletado de Google
+              </small>
+            </label>
+            <input type="text" id="direccion" placeholder="Empieza a escribir tu calle..." autocomplete="street-address">
+            <span class="err-msg">Por favor ingresa tu dirección.</span>
+          </div>
+        </div>
+
+        <div id="manualFieldsWrapper">
+        <div class="form-row">
+          <div class="field">
+            <label for="ciudad">Delegación / Municipio</label>
+            <input type="text" id="ciudad" placeholder="Ej. Benito Juárez" autocomplete="address-level2">
+            <span class="err-msg">Por favor ingresa tu del/mun.</span>
+          </div>
+          <div class="field">
+            <label for="colonia">Colonia</label>
+            <input type="text" id="colonia" placeholder="Ej. Del Valle Centro" autocomplete="address-level3">
+            <span class="err-msg">Por favor ingresa tu colonia.</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label for="estado">Estado</label>
+            <select id="estado" name="estado">
+                <option value="Ciudad de México">Ciudad de México</option>
+                <option value="Estado de México">Estado de México</option>
+                <option value="Aguascalientes">Aguascalientes</option>
+                <option value="Baja California">Baja California</option>
+                <option value="Baja California Sur">Baja California Sur</option>
+                <option value="Campeche">Campeche</option>
+                <option value="Chiapas">Chiapas</option>
+                <option value="Chihuahua">Chihuahua</option>
+                <option value="Coahuila">Coahuila</option>
+                <option value="Colima">Colima</option>
+                <option value="Durango">Durango</option>
+                <option value="Guanajuato">Guanajuato</option>
+                <option value="Guerrero">Guerrero</option>
+                <option value="Hidalgo">Hidalgo</option>
+                <option value="Jalisco">Jalisco</option>
+                <option value="Michoacán">Michoacán</option>
+                <option value="Morelos">Morelos</option>
+                <option value="Nayarit">Nayarit</option>
+                <option value="Nuevo León">Nuevo León</option>
+                <option value="Oaxaca">Oaxaca</option>
+                <option value="Puebla">Puebla</option>
+                <option value="Querétaro">Querétaro</option>
+                <option value="Quintana Roo">Quintana Roo</option>
+                <option value="San Luis Potosí">San Luis Potosí</option>
+                <option value="Sinaloa">Sinaloa</option>
+                <option value="Sonora">Sonora</option>
+                <option value="Tabasco">Tabasco</option>
+                <option value="Tamaulipas">Tamaulipas</option>
+                <option value="Tlaxcala">Tlaxcala</option>
+                <option value="Veracruz">Veracruz</option>
+                <option value="Yucatán">Yucatán</option>
+                <option value="Zacatecas">Zacatecas</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="cp">Código Postal</label>
+            <input type="text" id="cp" placeholder="00000" maxlength="5" autocomplete="postal-code">
+            <span class="err-msg">Por favor ingresa tu CP.</span>
+          </div>
+      </div>
+
+      <!-- Botón de Cotización Manual -->
+      <div class="form-card" id="quoteBtnCard" style="padding:16px; text-align:center;">
+        <button type="button" id="btnCotizar" onclick="iniciarCotizacion()"
+          style="background:#556b2f; color:#fff; border:none; border-radius:8px; padding:14px 32px; font-size:16px; font-weight:600; cursor:pointer; width:100%; transition:opacity .2s;">
+          🚚 Cotizar Envio
+        </button>
+        <p style="font-size:12px; color:#888; margin-top:8px;">Llena tus datos arriba y presiona el botón para ver las opciones de mensajería.</p>
+      </div>
+
+      <!-- Shipping Rates (Dynamic) -->
+      <div class="form-card" id="shippingRatesCard" style="display:none;">
+        <h3>
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          Opciones de Envío
+        </h3>
+        <div id="shippingOptionsContainer">
+          <!-- Rates here -->
+        </div>
+      </div>
+
+      <!-- Payment -->
+      <div class="form-card">
+        <h3>
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Método de Pago
+        </h3>
+
+        <!-- Payment method selector -->
+        <div class="payment-methods">
+          <div class="pay-method selected" data-method="card" onclick="selectMethod('card')">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+            Tarjeta
+          </div>
+        </div>
+
+        <!-- Card panel -->
+        <div id="panelCard">
+          <!-- Visual card -->
+          <div class="card-preview">
+            <div class="card-chip"></div>
+            <div class="card-number-display" id="cardDisplay">•••• •••• •••• ••••</div>
+            <div class="card-meta">
+              <div><span class="label">Nombre</span><span id="cardNameDisplay">NOMBRE APELLIDO</span></div>
+              <div><span class="label">Vence</span><span id="cardExpDisplay">MM/AA</span></div>
+            </div>
+            <div class="card-logo">
+              <svg viewBox="0 0 40 24" fill="none">
+                <circle cx="15" cy="12" r="10" fill="rgba(255,255,255,0.25)"/>
+                <circle cx="25" cy="12" r="10" fill="rgba(255,255,255,0.15)"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="form-row full">
+            <div class="field">
+              <label for="cardNumber">Número de Tarjeta</label>
+              <div class="card-input-wrap">
+                <input type="text" id="cardNumber" placeholder="0000 0000 0000 0000" maxlength="19" autocomplete="cc-number">
+                <span class="err-msg">Número de tarjeta inválido.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row full">
+            <div class="field">
+              <label for="cardName">Nombre en la Tarjeta</label>
+              <input type="text" id="cardName" placeholder="Como aparece en tu tarjeta" autocomplete="cc-name">
+              <span class="err-msg">Por favor ingresa el nombre de la tarjeta.</span>
+            </div>
+          </div>
+
+          <div class="form-row three">
+            <div class="field" style="grid-column: span 2;">
+              <label for="cardExp">Fecha de Vencimiento</label>
+              <input type="text" id="cardExp" placeholder="MM/AA" maxlength="5" autocomplete="cc-exp">
+              <span class="err-msg">Fecha inválida.</span>
+            </div>
+            <div class="field">
+              <label for="cardCvv">CVV</label>
+              <input type="password" inputmode="numeric" id="cardCvv" placeholder="•••" maxlength="4" autocomplete="cc-csc">
+              <span class="err-msg">CVV inválido.</span>
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+
+      <!-- Submit -->
+      <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">
+        <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Finalizar Compra
+      </button>
+
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div class="order-summary">
+      <h2>Resumen del Pedido</h2>
+
+      <div class="summary-items" id="summaryItems">
+        <!-- Dynamic items -->
+      </div>
+
+      <div class="summary-divider"></div>
+      <div class="summary-row"><span>Subtotal</span><span id="sumSub">$0.00</span></div>
+      <div class="summary-row"><span>Envío</span><span id="sumShip">$0.00</span></div>
+      <div class="summary-divider"></div>
+      <div class="summary-row total"><span>Total</span><span class="tval" id="sumTotal">$0.00</span></div>
+
+      <div class="secure-badges">
+        <div class="secure-badge">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Pago seguro
+        </div>
+        <div class="secure-badge">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+          SSL cifrado
+        </div>
+        <div class="secure-badge">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          Garantizado
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</main>
+
+<!-- SUCCESS MODAL -->
+<div class="modal-overlay" id="successModal">
+  <div class="modal">
+    <div class="success-icon">
+      <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <h2>¡Pedido Realizado!</h2>
+    <p>Tu pedido ha sido registrado exitosamente. Recibirás un correo de confirmación con los detalles de tu compra.</p>
+    <div class="order-num" id="orderNum">#BIDA-000000</div>
+    <a href="./" class="btn-modal">Volver al Inicio</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">
+        <div class="logo-icon">
+          <svg viewBox="0 0 24 24"><path d="M17 8C8 10 5.9 16.17 3.82 19.72A2 2 0 005.6 21.9C6.8 21.1 8 19 9 17c2.5 2.5 5.5 4 9 4 1.1 0 2-.9 2-2 0-4-3-7-8-9 4-2 7-1 7-1s-1-5-5-6-8 2-8 2c0 3 2.5 5.5 6 6C12.5 11 15 9.5 17 8z"/></svg>
+        </div>
+        BIDA
+      </div>
+      <p class="footer-tagline">Compuestos orgánicos de alta calidad para tu tierra. 100% natural y sostenible.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Enlaces Rápidos</h4>
+      <ul>
+        <li><a href="./">Inicio</a></li>
+        <li><a href="productos">Productos</a></li>
+        <li><a href="./#quienes-somos">Quiénes Somos</a></li>
+        <li><a href="#">Términos y Condiciones</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contacto</h4>
+      <div class="contact-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Av. Agricultura 123,<br>Ciudad de México</span>
+      </div>
+      <div class="contact-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        <span>+52 55 1234 5678</span>
+      </div>
+      <div class="contact-item">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <span>contacto@bida.com</span>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Síguenos</h4>
+      <div class="social-icons">
+          <a href="#" target="_blank" class="social-btn" aria-label="Facebook">
+            <svg fill="currentColor" viewBox="0 0 24 24">
+              <path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z" />
+            </svg>
+          </a>
+          <a href="#" target="_blank" class="social-btn" aria-label="Instagram">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z" />
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+            </svg>
+          </a>
+          <a href="#" target="_blank" class="social-btn" aria-label="Twitter/X">
+            <svg fill="currentColor" viewBox="0 0 24 24">
+              <path
+                d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z" />
+            </svg>
+          </a>
+        </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2026 BIDA. Todos los derechos reservados.</div>
+</footer>
+
+<script>
+// ── DATA ──
+let cartData = null;
+
+// ── GOOGLE PLACES AUTOCOMPLETE (API 2025+) ──
+async function initAutocomplete() {
+  // BLOQUEO DE SEGURIDAD: No intentar cargar si la clave es de prueba
+  try {
+      const gScripts = document.getElementsByTagName('script');
+      let foundPlaceholder = false;
+      for (let s of gScripts) {
+          if (s.innerHTML.includes("TU_API_KEY_DE_GOOGLE")) {
+              foundPlaceholder = true;
+              break;
+          }
+      }
+      if (foundPlaceholder) {
+          console.log("Ignorando Google Maps: API Key no configurada.");
+          const badge = document.getElementById('googleBadge');
+          if (badge) badge.style.display = 'none';
+          return;
+      }
+  } catch (e) {}
+
+  const { PlaceAutocompleteElement } = await google.maps.importLibrary("places");
+  
+  const autocomplete = new PlaceAutocompleteElement({
+      componentRestrictions: { country: ["mx"] }
+  });
+  
+  // Adaptar el Web Component al estilo del formulario
+  autocomplete.style.width = "100%";
+  autocomplete.style.display = "block";
+  autocomplete.style.marginTop = "8px";
+  
+  // Ocultar campos manuales si Google Maps cargó bien
+  const badge = document.getElementById('googleBadge');
+  if (badge) badge.style.display = 'block';
+  
+  if (oldInput) oldInput.style.display = 'none';
+  const wrapper = document.getElementById('manualFieldsWrapper');
+  if (wrapper) wrapper.style.display = 'none';
+
+  // Insertar el componente de Google
+  const container = oldInput.parentNode;
+  container.insertBefore(autocomplete, oldInput.nextSibling);
+  
+  autocomplete.addEventListener('gmp-placeselect', async (e) => {
+    const place = e.place;
+    if (!place) return;
+    
+    // Descargar componentes de la dirección para separar Ciudad y CP
+    await place.fetchFields({ fields: ['addressComponents'] });
+    
+    let strAddress = "";
+    let strCity = "";
+    let strCp = "";
+    
+    if (place.addressComponents) {
+        for (const component of place.addressComponents) {
+          const type = component.types[0];
+          
+          if (type === "route") strAddress += component.longText + " ";
+          if (type === "street_number") strAddress = component.longText + " " + strAddress;
+          
+          if (type === "locality" || type === "administrative_area_level_2") {
+              strCity = component.longText;
+          }
+          if (type === "postal_code") {
+              strCp = component.longText;
+          }
+        }
+    }
+    
+    // Rellenar formulario y campos extra
+    oldInput.value = strAddress.trim();
+    if (strCity !== '') document.getElementById('ciudad').value = strCity;
+    if (strCp !== '') document.getElementById('cp').value = strCp;
+    if (strCp !== '') document.getElementById('colonia').value = strAddress.split(',')[1]?.trim() || ''; // Intento de extraer colonia
+    
+    // Detectar cambios
+    oldInput.classList.remove('error');
+    document.getElementById('ciudad').classList.remove('error');
+    document.getElementById('cp').classList.remove('error');
+    document.getElementById('colonia').classList.remove('error');
+    
+    // Al seleccionar de Google, restaurar visibilidad para que el cliente verifique
+    if (oldInput) oldInput.style.display = 'block';
+    if (wrapper) wrapper.style.display = 'block';
+    
+    // Al seleccionar de Google, ya tenemos todos los datos para cotizar
+    fetchShippingRates();
+  });
+}
+
+// ── Botón de cotización manual ──────────────────────────────────────────────
+function iniciarCotizacion() {
+    const cp      = document.getElementById('cp').value.trim();
+    const colonia = document.getElementById('colonia').value.trim();
+    const ciudad  = document.getElementById('ciudad').value.trim();
+    const estado  = document.getElementById('estado').value;
+
+    if (cp.length !== 5) {
+        alert('Por favor ingresa un Código Postal válido de 5 dígitos.');
+        document.getElementById('cp').focus();
+        return;
+    }
+    if (colonia.length < 2) {
+        alert('Por favor ingresa la colonia.');
+        document.getElementById('colonia').focus();
+        return;
+    }
+    if (ciudad.length < 2) {
+        alert('Por favor ingresa el municipio / delegación.');
+        document.getElementById('ciudad').focus();
+        return;
+    }
+    if (!estado) {
+        alert('Por favor selecciona tu estado.');
+        document.getElementById('estado').focus();
+        return;
+    }
+
+    fetchShippingRates();
+}
+// ────────────────────────────────────────────────────────────────────────────
+
+// Inicializar de forma asíncrona
+document.addEventListener('DOMContentLoaded', () => {
+    initAutocomplete().catch(err => {
+        console.warn("Autocomplete no inicializado (Modo Manual Activo)");
+        // No hacemos nada, el input original ya es visible por defecto
+    });
+    
+    // Intento inicial por si hay campos cacheados/autofill
+    setTimeout(checkManualShippingTrigger, 1000);
+});
+
+// ── SHIPPING DYNAMICS ──
+let selectedShippingCost = -1; // -1 significa NO calculado aún o Error
+let selectedShippingRateId = null;
+let selectedShippingCarrier = null;
+
+async function fetchShippingRates() {
+  const cp = document.getElementById('cp').value.trim();
+  const ciudad = document.getElementById('ciudad').value.trim();
+  const colonia = document.getElementById('colonia').value.trim();
+  const estado = document.getElementById('estado').value;
+  if (cp.length !== 5) return;
+  
+  const shipCard = document.getElementById('shippingRatesCard');
+  const container = document.getElementById('shippingOptionsContainer');
+  const btnSubmit = document.getElementById('submitBtn');
+  
+  shipCard.style.display = 'block';
+  container.innerHTML = `<div class="info-note" style="text-align:center;">
+    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="animation:spin 1s linear infinite; vertical-align:middle; margin-right:8px;"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+    Calculando tarifas para ${colonia}, ${cp}...
+  </div>`;
+  btnSubmit.disabled = true; 
+  
+  const fd = new FormData();
+  fd.append('cp', cp);
+  fd.append('ciudad', ciudad);
+  fd.append('colonia', colonia);
+  fd.append('estado', estado);
+
+  try {
+      const res = await fetch('backend/api/skydropx_checkout_quote.php', { method: 'POST', body: fd});
+      const data = await res.json();
+      
+      if (!data.success) {
+          container.innerHTML = `<div class="info-box warning" style="margin:0;">
+            <strong>Aviso de Envío:</strong><br>
+            ${data.message}<br>
+            <button type="button" onclick="fetchShippingRates()" style="margin-top:10px; background:#fff; border:1px solid #d32f2f; color:#d32f2f; padding:4px 10px; cursor:pointer; border-radius:4px; font-weight:bold;">Reintentar Cotización</button>
+          </div>`;
+          lastQuotedData = ""; // Permitir reintento si cambia algo
+          return;
+      }
+      
+      // Ocultar manualQuoteTrigger tras éxito.
+      const triggerBtn = document.getElementById('manualQuoteTrigger');
+      if (triggerBtn) triggerBtn.style.display = 'none';
+
+      let html = '<div class="shipping-methods-grid">';
+      data.rates.forEach((rate, index) => {
+          const isSelected = index === 0; // Default al más barato
+          if (isSelected) selectShippingRate(rate.costo, rate.rate_id, rate.carrier + ' - ' + rate.service);
+          
+          html += `
+            <label class="ship-method-card ${isSelected ? 'selected' : ''}" onclick="selectShippingRateUI(this, ${rate.costo}, '${rate.rate_id}', '${rate.carrier} - ${rate.service}')">
+              <input type="radio" name="shipping_rate" value="${rate.rate_id}" ${isSelected ? 'checked' : ''} style="display:none;">
+              <div class="ship-header">
+                <strong>${rate.carrier}</strong> 
+                <span>$${rate.costo.toFixed(2)}</span>
+              </div>
+              <div class="ship-service">${rate.service}</div>
+              <div class="ship-eta">${rate.dias} a ${rate.dias + 2} días hábiles</div>
+            </label>
+          `;
+      });
+      html += '</div>';
+      container.innerHTML = html;
+      btnSubmit.disabled = false; // Desbloquear
+      
+  } catch (err) {
+      container.innerHTML = `
+        <div class="err-msg" style="display:block; padding:12px; background:#fff0f0; border:1px solid #ffd0d0; border-radius:6px; color:#d32f2f;">
+          <strong>Aviso de Envío:</strong><br>${err.message}<br>
+          <small>Revisa que el código postal sea correcto o contáctanos para asistirte.</small>
+        </div>`;
+      selectedShippingCost = -1; // Bloquear ventas
+      updateOrderSubtotals();
+  }
+}
+
+function selectShippingRateUI(labelElement, cost, id, carrier) {
+    document.querySelectorAll('.ship-method-card').forEach(el => el.classList.remove('selected'));
+    labelElement.classList.add('selected');
+    labelElement.querySelector('input').checked = true;
+    selectShippingRate(cost, id, carrier);
+}
+
+function selectShippingRate(cost, id, carrier) {
+    selectedShippingCost = parseFloat(cost);
+    selectedShippingRateId = id;
+    selectedShippingCarrier = carrier;
+    updateOrderSubtotals();
+}
+
+// ── PAYMENT METHOD ──
+let activeMethod = 'card';
+function selectMethod(method) {
+  activeMethod = method;
+  document.querySelectorAll('.pay-method').forEach(el => el.classList.remove('selected'));
+  document.querySelector(`[data-method="${method}"]`).classList.add('selected');
+  document.getElementById('panelCard').style.display     = method === 'card'     ? 'block' : 'none';
+  document.getElementById('panelTransfer').style.display = method === 'transfer' ? 'block' : 'none';
+  document.getElementById('panelOxxo').style.display     = method === 'oxxo'     ? 'block' : 'none';
+}
+
+// ── CARD FORMATTING ──
+const cardNumberInput = document.getElementById('cardNumber');
+const cardNameInput   = document.getElementById('cardName');
+const cardExpInput    = document.getElementById('cardExp');
+
+cardNumberInput.addEventListener('input', function() {
+  let v = this.value.replace(/\D/g, '').substring(0, 16);
+  this.value = v.replace(/(.{4})/g, '$1 ').trim();
+  const display = v.padEnd(16, '•');
+  document.getElementById('cardDisplay').textContent = display.replace(/(.{4})/g, '$1 ').trim();
+});
+
+cardNameInput.addEventListener('input', function() {
+  const v = this.value.toUpperCase() || 'NOMBRE APELLIDO';
+  document.getElementById('cardNameDisplay').textContent = v;
+});
+
+cardExpInput.addEventListener('input', function() {
+  let v = this.value.replace(/\D/g, '').substring(0, 4);
+  if (v.length >= 2) v = v.slice(0,2) + '/' + v.slice(2);
+  this.value = v;
+  document.getElementById('cardExpDisplay').textContent = v || 'MM/AA';
+});
+
+document.getElementById('cp').addEventListener('input', function() {
+  this.value = this.value.replace(/\D/g, '').substring(0, 5);
+});
+
+// ── RENDER SUMMARY ──
+async function loadSummary() {
+  const res = await window.BidaAPI.getCart();
+  if (res && res.success && res.cart.items.length > 0) {
+      cartData = res.cart;
+      updateOrderSubtotals(); // Inicializa sin costo de envío aún
+
+      document.getElementById('summaryItems').innerHTML = cartData.items.map(item => {
+          const imgStr = item.imagen ? `backend/assets/images/products/${item.imagen}` : 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=200&auto=format&fit=crop&q=80';
+          return `
+            <div class="summary-item">
+              <img src="${imgStr}" alt="${item.nombre}">
+              <div class="summary-item-info">
+                <div class="sname">${item.nombre}</div>
+                <div class="sqty">Cantidad: ${item.cantidad}</div>
+              </div>
+              <div class="summary-item-price">$${parseFloat(item.precio_unitario).toFixed(2)}</div>
+            </div>
+          `;
+      }).join('');
+  } else {
+      window.location.href = 'carrito';
+  }
+}
+
+function updateOrderSubtotals() {
+    if (!cartData) return;
+    const sub = parseFloat(cartData.total_monto);
+    
+    document.getElementById('sumSub').textContent = `$${sub.toFixed(2)}`;
+    
+    if (selectedShippingCost === -1) {
+        document.getElementById('sumShip').textContent = 'Pendiente CP';
+        document.getElementById('sumTotal').textContent = '---';
+    } else {
+        document.getElementById('sumShip').textContent = `$${selectedShippingCost.toFixed(2)}`;
+        document.getElementById('sumTotal').textContent = `$${(sub + selectedShippingCost).toFixed(2)}`;
+    }
+}
+
+// ── SUBMIT ──
+async function handleSubmit() {
+  let ok = true;
+  ok = validateField(document.getElementById('nombre'),   document.getElementById('nombre').value.trim().length > 2) && ok;
+  ok = validateField(document.getElementById('email'),    isValidEmail(document.getElementById('email').value.trim())) && ok;
+  ok = validateField(document.getElementById('telefono'), document.getElementById('telefono').value.trim().length >= 8) && ok;
+  ok = validateField(document.getElementById('direccion'),document.getElementById('direccion').value.trim().length > 4) && ok;
+  ok = validateField(document.getElementById('colonia'),   document.getElementById('colonia').value.trim().length > 2) && ok;
+  ok = validateField(document.getElementById('ciudad'),   document.getElementById('ciudad').value.trim().length > 1) && ok;
+  ok = validateField(document.getElementById('cp'),       document.getElementById('cp').value.trim().length === 5) && ok;
+
+  // Strict Validation for Shipping Logic
+  if (selectedShippingCost === -1 || !selectedShippingRateId) {
+      Swal.fire('Falta Envío', 'Por favor ingresa un código postal válido para calcular tu envío antes de pagar.', 'warning');
+      document.getElementById('cp').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+  }
+
+  if (activeMethod === 'card') {
+    const rawNum = document.getElementById('cardNumber').value.replace(/\s/g,'');
+    ok = validateField(document.getElementById('cardNumber'), rawNum.length === 16) && ok;
+    ok = validateField(document.getElementById('cardName'),   document.getElementById('cardName').value.trim().length > 3) && ok;
+    ok = validateField(document.getElementById('cardExp'),    isValidExp(document.getElementById('cardExp').value)) && ok;
+    ok = validateField(document.getElementById('cardCvv'),    /^\d{3,4}$/.test(document.getElementById('cardCvv').value)) && ok;
+  }
+
+  if (!ok) {
+    document.querySelector('.field input.error')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = `<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="animation:spin 1s linear infinite"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg> Procesando Pago...`;
+
+  try {
+      // 1. Obtener Public Key dinámicamente (preferir bidaConfig si ya cargó)
+      const stripePubKey = bidaConfig.stripe_public_key || (await (await fetch('backend/api/stripe_checkout.php?action=get_public_key')).json()).data.public_key;
+      const stripe = Stripe(stripePubKey);
+      
+      // 2. Crear Payment Intent en el servidor con cotización real
+      const subArr = parseFloat(cartData.total_monto);
+      const shipArr = selectedShippingCost;
+      const totalArr = subArr + shipArr;
+
+      const fd = new FormData();
+      fd.append('action', 'create_payment_intent');
+      fd.append('amount', totalArr);
+      fd.append('order_data', JSON.stringify({
+          items: cartData.items,
+          subtotal: subArr,
+          shipping: shipArr,
+          total: totalArr
+      }));
+
+      const piRes = await fetch('backend/api/stripe_checkout.php', { method: 'POST', body: fd });
+      const piData = await piRes.json();
+      
+      if (!piData.success) throw new Error(piData.message);
+
+      // 3. Confirmar pago con Stripe JS
+      const result = await stripe.confirmCardPayment(piData.data.client_secret, {
+          payment_method: {
+              card: {
+                  number: document.getElementById('cardNumber').value.replace(/\s/g,''),
+                  exp_month: document.getElementById('cardExp').value.split('/')[0],
+                  exp_year: '20' + document.getElementById('cardExp').value.split('/')[1],
+                  cvc: document.getElementById('cardCvv').value,
+              },
+              billing_details: {
+                  name: document.getElementById('cardName').value,
+                  email: document.getElementById('email').value
+              }
+          }
+      });
+
+      if (result.error) {
+          throw new Error(result.error.message);
+      }
+
+      // 4. Finalizar pedido inyectando los datos de Skydropx Reales
+      const finalFd = new FormData();
+      finalFd.append('action', 'confirm_payment');
+      finalFd.append('payment_intent_id', piData.data.payment_intent_id);
+      finalFd.append('address_id', 1); // Placeholder fallback
+      
+      // Inject customer data since guest checkout might not insert address properly later
+      finalFd.append('street', document.getElementById('direccion').value);
+      finalFd.append('colonia', document.getElementById('colonia').value);
+      finalFd.append('city', document.getElementById('ciudad').value);
+      finalFd.append('state', document.getElementById('estado').value);
+      finalFd.append('postal_code', document.getElementById('cp').value);
+      finalFd.append('name', document.getElementById('nombre').value);
+      finalFd.append('phone', document.getElementById('telefono').value);
+      finalFd.append('email', document.getElementById('email').value);
+
+      finalFd.append('order_notes', `Checkout Cotizado API`);
+      finalFd.append('totals', JSON.stringify({
+          subtotal: subArr,
+          shipping: shipArr,
+          total: totalArr
+      }));
+      
+      // Pasar los rate_ids exactos
+      finalFd.append('selected_rate_id', selectedShippingRateId); 
+      finalFd.append('selected_carrier', selectedShippingCarrier);
+      finalFd.append('selected_shipping_cost', selectedShippingCost);
+
+      const confirmRes = await fetch('backend/api/stripe_checkout.php', { method: 'POST', body: finalFd });
+      const confirmData = await confirmRes.json();
+
+      if (confirmData.success) {
+          document.getElementById('orderNum').textContent = confirmData.data.numero_pedido;
+          document.getElementById('successModal').classList.add('show');
+      } else {
+          throw new Error(confirmData.message);
+      }
+
+  } catch (err) {
+      Swal.fire({
+          icon: 'error',
+          title: 'Error en el pago',
+          text: err.message
+      });
+  }
+  
+  btn.disabled = false;
+  btn.innerHTML = `<svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Finalizar Compra`;
+}
+
+function validateField(input, condition) {
+  if (!condition) { input.classList.add('error'); return false; }
+  input.classList.remove('error'); return true;
+}
+
+function isValidEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+function isValidExp(v) {
+  if (!/^\d{2}\/\d{2}$/.test(v)) return false;
+  const [m, y] = v.split('/').map(Number);
+  if (m < 1 || m > 12) return false;
+  const now = new Date(); const fullY = 2000 + y;
+  return fullY > now.getFullYear() || (fullY === now.getFullYear() && m >= now.getMonth() + 1);
+}
+
+document.getElementById('successModal').addEventListener('click', function(e) {
+  if (e.target === this) this.classList.remove('show');
+});
+
+document.addEventListener('DOMContentLoaded', loadSummary);
+</script>
+
+<style>
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* CSS Dinámico para las paqueterías */
+.shipping-methods-grid {
+    display: grid;
+    gap: 12px;
+    margin-top: 15px;
+}
+.ship-method-card {
+    display: block;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #fff;
+    position: relative;
+    overflow: hidden;
+}
+.ship-method-card:hover {
+    border-color: #a5d6a7;
+    background: #f1f8e9;
+}
+.ship-method-card.selected {
+    border-color: #2e7d32;
+    background: #e8f5e9;
+    box-shadow: 0 4px 12px rgba(46,125,50,0.15);
+}
+.ship-method-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; bottom: 0; width: 4px;
+    background: transparent;
+    transition: all 0.2s ease;
+}
+.ship-method-card.selected::before {
+    background: #2e7d32;
+}
+.ship-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.1rem;
+    margin-bottom: 4px;
+}
+.ship-header strong {
+    color: #1b5e20;
+}
+.ship-header span {
+    font-weight: bold;
+    color: #2e7d32;
+}
+.ship-service {
+    font-size: 0.95rem;
+    color: #424242;
+}
+.ship-eta {
+    font-size: 0.85rem;
+    color: #757575;
+    margin-top: 2px;
+}
+  .loader-shipping {
+    width: 24px;
+    height: 24px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #556b2f;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+</style>
+  <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+  <script>
+    AOS.init({
+      duration: 800,
+      offset: 100,
+      once: true
+    });
+  </script>
+</body>
+</html>

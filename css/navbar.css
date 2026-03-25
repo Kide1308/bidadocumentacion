@@ -1,0 +1,113 @@
+/* ── SHARED NAVBAR STYLES ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(255,255,255,0.97);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  height: 64px;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.08);
+  transition: background 0.3s, padding 0.3s, box-shadow 0.3s, height 0.3s;
+}
+
+nav.scrolled {
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  height: 56px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Lato', sans-serif;
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: var(--text-dark, #1c2b1c);
+  text-decoration: none;
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--green-btn, #2e7d32);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo-icon svg { width: 20px; height: 20px; fill: white; }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  list-style: none;
+}
+
+@media (max-width: 900px) {
+  .nav-links { gap: 20px; }
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--text-dark, #1c2b1c);
+  font-size: 0.95rem;
+  font-weight: 400;
+  transition: color .2s;
+}
+
+.nav-links a:hover, .nav-links a.active {
+  color: var(--green-btn, #2e7d32);
+}
+
+.nav-links a.active {
+  font-weight: 700;
+}
+
+.nav-cart {
+  background: none;
+  border: 1.5px solid #ccc;
+  border-radius: 8px;
+  padding: 7px 10px;
+  cursor: pointer;
+  color: var(--text-dark, #1c2b1c);
+  transition: border-color .2s, background 0.2s;
+  display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+
+.nav-cart:hover, .nav-cart.active {
+  border-color: var(--green-btn, #2e7d32);
+  background: rgba(46, 125, 50, 0.05);
+}
+
+.cart-count {
+  position: absolute;
+  top: -6px; right: -6px;
+  background: var(--green-btn, #2e7d32);
+  color: white;
+  border-radius: 50%;
+  width: 18px; height: 18px;
+  font-size: 0.65rem;
+  font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  display: none; /* Shown via JS */
+}
+
+/* Ensure content doesn't hide under the fixed nav */
+body {
+  padding-top: 64px;
+}
+
+@media (max-width: 600px) {
+  nav {
+    padding: 0 20px;
+  }
+}

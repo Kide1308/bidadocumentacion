@@ -1,0 +1,36 @@
+# Bloquear el listado de directorios
+Options -Indexes
+
+# Proteger archivos de configuración y datos
+<FilesMatch "\.(sql|log|ini|sh|json|md)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Bloquear archivos de diagnóstico/debug en raíz
+<FilesMatch "^(fix_db|repara_db|diagnostico|debug|phpinfo)\.php$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Bloquear acceso directo a carpeta de configuración del backend
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^backend/config/ - [F,L]
+    RewriteRule ^backend/vendor/ - [F,L]
+    RewriteRule ^backend/logs/ - [F,L]
+
+    # Friendly URLs para HTML
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}\.html -f
+    RewriteRule ^([^/]+)/?$ $1.html [L]
+
+    # Friendly URLs para PHP
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}\.php -f
+    RewriteRule ^([^/]+)/?$ $1.php [L]
+</IfModule>
+
+# Errores personalizados (crear las páginas cuando estén listas)
+# ErrorDocument 404 /404.html
+# ErrorDocument 500 /500.html
